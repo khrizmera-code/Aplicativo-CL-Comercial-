@@ -78,11 +78,11 @@ function panel() {
     const l = document.createElement('label'), i = document.createElement('input');
     i.type = 'text'; i.id = 's_' + k; l.append(texto, i); $('campos').append(l);
   }
-  // Los datos comunes de cada cliente quedan guardados en este navegador
-  let guardados = {};
-  try { guardados = JSON.parse(localStorage.getItem('clientes')) || {}; } catch {}
+  // Los clientes se guardan en Supabase
+  const guardados = {};
   const listar = () => $('clientes').replaceChildren(new Option('— Nuevo cliente —', ''), ...Object.keys(guardados).map(n => new Option(n, n)));
   listar();
+  api('/rest/v1/clientes?select=codigo,datos&order=creado.desc').then(r => { r.forEach(c => guardados[c.datos.segmento] = { ...c.datos, codigo: c.codigo }); listar(); }).catch(() => {});
   $('clientes').onchange = () => {
     for (const k in CAMPOS) $('s_' + k).value = guardados[$('clientes').value]?.[k] || '';
     $('excel').value = ''; $('aviso').textContent = ''; $('salida').hidden = $('copiar').hidden = true;
@@ -103,27 +103,26 @@ function panel() {
       const nombre = comun.segmento.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
       comun.codigo = guardados[comun.segmento]?.codigo || nombre + '-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
       $('enlace').value = location.href.split(/[?#]/)[0].replace(/admin\.html$/, '') + '?c=' + comun.codigo;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...comun, filas: unicas.map(f => [f.contrato, f.direccion]) })], { type: 'application/json' }));
-      a.download = comun.codigo + '.json'; a.click();
+      await api('/rest/v1/clientes?on_conflict=codigo', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ codigo: comun.codigo, datos: comun, filas: unicas.map(f => [f.contrato, f.direccion]) }) });
       $('salida').hidden = $('copiar').hidden = false;
       $('copiar').onclick = async () => {
         try { await navigator.clipboard.writeText($('enlace').value); $('aviso').textContent = 'Enlace copiado.'; }
         catch { $('enlace').select(); }
       };
       guardados[comun.segmento] = comun;
-      try { localStorage.setItem('clientes', JSON.stringify(guardados)); } catch {}
       listar(); $('clientes').value = comun.segmento;
-      $('aviso').textContent = `Se descargó ${comun.codigo}.json (${unicas.length} suscriptores). Súbalo a la carpeta "clientes" antes de compartir el enlace. Filas incompletas omitidas: ${filas.length - buenas.length}. Repetidas omitidas: ${buenas.length - unicas.length}.`;
-    } catch (e) { $('aviso').textContent = e.message; }
+      $('aviso').textContent = `Enlace listo: ${unicas.length} suscriptores guardados. Filas incompletas omitidas: ${filas.length - buenas.length}. Repetidas omitidas: ${buenas.length - unicas.length}.`;
+    } catch (e) { $('aviso').textContent = e.estado ? `No se pudo guardar el cliente (error ${e.estado}). ¿Ejecutó el SQL de la tabla "clientes"?` : (e.message || 'Error de conexión.'); }
   };
 }
 
 let token = '', firmas = [];
 async function api(ruta, opciones = {}) {
-  const r = await fetch(SUPABASE_URL + ruta, { ...opciones, headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) } });
+  const r = await fetch(SUPABASE_URL + ruta, { ...opciones, headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }), ...(opciones.headers || {}) } });
   if (!r.ok) { const e = new Error(); e.estado = r.status; throw e; }
-  return r.json();
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
 }
 function imprimir(solo) {
   document.querySelectorAll('.doc').forEach(d => d.classList.toggle('fuera', !!solo && d !== solo));

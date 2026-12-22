@@ -40,7 +40,7 @@ button{border-color:#00792e;color:#00792e;cursor:pointer}.p{background:#00792e;c
 <button type="button" class="p" id="enviar">Firmar</button>
 </div>
 <p id="msg" role="status"></p>
-<button type="button" class="p" id="pdf" hidden>Guardar como PDF</button>
+<button type="button" class="p" id="pdf" hidden>Descargar mi copia (PDF)</button>
 </section>
 
 </main>
@@ -70,7 +70,7 @@ function firmante(s) {
   c.onpointermove = e => { if (dib) { x.lineTo(...pos(e)); x.stroke(); trazos++; } };
   c.onpointerup = c.onpointercancel = () => dib = false;
   $('borrar').onclick = () => { x.clearRect(0, 0, c.width, c.height); trazos = 0; };
-  $('pdf').onclick = () => print();
+  $('pdf').onclick = () => { document.title = 'Desvinculacion-contrato-' + (s.contrato || ''); print(); };
   $('enviar').onclick = async () => {
     const p = {};
     ['nombre','cedula','unidad','contrato'].forEach(k => p[k] = $(k).value.trim());
@@ -106,9 +106,11 @@ if (codigo === null) document.querySelector('main').innerHTML = '<p>Abra el enla
 else (async () => {
   try {
     if (!/^[a-z0-9-]+$/.test(codigo)) throw 0;
-    const r = await fetch(`clientes/${codigo}.json`, { cache: 'no-store' });
-    if (!r.ok) throw 0;
-    firmante(await r.json());
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/obtener_cliente', { method: 'POST', cache: 'no-store',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_codigo: codigo }) });
+    const datos = r.ok && await r.json();
+    if (!datos || !datos.filas) throw 0;
+    firmante(datos);
   } catch { document.querySelector('main').textContent = 'Enlace no válido. Pida uno nuevo al organizador.'; }
 })();
 </script></body></html>
