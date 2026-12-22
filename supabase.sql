@@ -1,4 +1,4 @@
--- Cambie CORREO_ADMIN por su correo y ejecute en Supabase → SQL Editor
+-- Ejecutar en Supabase → SQL Editor (administrador: alonsomera@gmail.com)
 create table public.firmas (
   id bigint generated always as identity primary key,
   creado timestamptz not null default now(),
@@ -17,4 +17,4 @@ grant insert (codigo, contrato, direccion, nombre, cedula, firma, carta) on publ
 grant select on public.firmas to authenticated;
 create policy firmar on public.firmas for insert to anon with check (true);
 create policy solo_admin on public.firmas for select to authenticated
-  using (auth.jwt() ->> 'email' = 'CORREO_ADMIN');
+  using (auth.jwt() ->> 'email' = 'alonsomera@gmail.com');

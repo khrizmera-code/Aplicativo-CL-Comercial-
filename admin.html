@@ -159,6 +159,7 @@ $('entrar').onclick = async () => {
     token = (await api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: $('correo').value.trim(), password: $('clave').value }) })).access_token;
   } catch (e) {
     token = '';
+    if (e instanceof ReferenceError) return $('error').textContent = 'No se cargó config.js. Súbalo a GitHub junto a admin.html y recargue con Ctrl+Shift+R.';
     return $('error').textContent = e.estado === 400 ? 'Correo o contraseña incorrectos, o el usuario no está confirmado en Supabase.'
       : e.estado ? `Supabase respondió con error ${e.estado}. Revise la URL y la clave de config.js.`
       : 'No hay conexión con Supabase. Revise la URL de config.js.';
