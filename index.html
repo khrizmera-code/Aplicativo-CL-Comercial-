@@ -10,7 +10,7 @@ canvas{width:100%;border:2px dashed #889;border-radius:8px;touch-action:none}
 button{padding:12px 18px;font-size:16px;border-radius:8px;border:1px solid #14532d;background:#fff;margin-top:10px}
 .p{background:#14532d;color:#fff}
 #firmado{display:none;white-space:pre-line}#firmado img{width:220px;display:block}
-@media print{h2,.no,#msg,#pdf{display:none!important}#carta{border:0;max-height:none;overflow:visible;padding:0;font-size:11pt}}
+@media print{h2,.no,#msg,#pdf{display:none!important}#carta{border:0;max-height:none;overflow:visible;padding:0;font-size:11pt;text-align:justify}}
 body{background:#f3f6f4;max-width:720px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:#fff;border-radius:12px;border-top:6px solid #00af43;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 4px #0002}
 header img{width:150px;height:auto}header h1{font-size:20px;line-height:1.25;margin:0}header p{margin:4px 0 0;color:#5b6b61}
@@ -19,7 +19,7 @@ label{font-weight:bold;font-size:14px}label input,label select{font-weight:norma
 select,input[type=text],input[type=file]{border:1px solid #bccbc1;border-radius:8px}
 select{width:100%;padding:11px;font-size:16px;background:#fff}
 button{border-color:#00792e;color:#00792e;cursor:pointer}.p{background:#00792e;color:#fff}
-#carta{background:#fafcfa;margin-top:12px}canvas{background:#fff;border-color:#00af43}
+#carta{background:#fafcfa;margin-top:12px;text-align:justify}#firmado{text-align:justify}canvas{background:#fff;border-color:#00af43}
 @media print{header{display:none}body,main{background:#fff;box-shadow:none;padding:0}}
 canvas{background-color:#fff;background-image:linear-gradient(#b9c7bd,#b9c7bd);background-size:88% 2px;background-position:center 78%;background-repeat:no-repeat;border-width:3px;border-style:solid;min-height:200px}
 </style></head><body>
@@ -94,7 +94,7 @@ function firmante(s) {
     }
     $('carta').textContent = carta_(s, p).join('\n\n');
     const img = new Image(); img.src = d.firma;
-    $('firmado').append(img, `Nombre: ${p.nombre}\nNúmero de cédula: ${p.cedula}\nDirección: ${[s.direccion, p.unidad].filter(Boolean).join(', ')}\nSuscriptor: Nº contrato ${s.contrato || p.contrato}`);
+    $('firmado').append(img, `Nombre: ${p.nombre}\nNúmero de cédula: ${p.cedula}\nDirección: ${[s.direccion, p.unidad].filter(Boolean).join(', ')}\nSuscriptor: ${s.contrato || p.contrato}`);
     const fecha = document.createElement('span'); fecha.className = 'no';
     fecha.textContent = `\nFirmado: ${new Date().toLocaleString('es-CO')}`;
     $('firmado').append(fecha);
