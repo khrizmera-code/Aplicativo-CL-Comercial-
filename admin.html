@@ -137,7 +137,10 @@ function mostrar() {
     b.type = 'button'; b.className = 'no'; b.textContent = 'Descargar PDF'; b.onclick = () => imprimir(d);
     const resumen = document.createElement('summary'), det = document.createElement('div');
     resumen.className = 'no'; resumen.textContent = `${f.nombre} · ${f.direccion} · contrato ${f.contrato}`;
-    det.append(f.carta.join('\n\n'), img, `Nombre: ${f.nombre}\nNúmero de cédula: ${f.cedula}\nDirección: ${f.direccion}\nSuscriptor: Nº contrato ${f.contrato}\nFirmado: ${new Date(f.creado).toLocaleString('es-CO')}`);
+    det.append(f.carta.join('\n\n'), img, `Nombre: ${f.nombre}\nNúmero de cédula: ${f.cedula}\nDirección: ${f.direccion}\nSuscriptor: Nº contrato ${f.contrato}`);
+    const fecha = document.createElement('span'); fecha.className = 'no';
+    fecha.textContent = `\nFirmado: ${new Date(f.creado).toLocaleString('es-CO')}`;
+    det.append(fecha);
     const ver = document.createElement('details'); ver.append(resumen, det);
     d.append(ver, b);
     return d;
