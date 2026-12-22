@@ -1,0 +1,6 @@
+# Datos de clientes: no subir
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.docx
