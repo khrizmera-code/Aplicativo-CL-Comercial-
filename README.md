@@ -12,7 +12,7 @@
 6. Publique desde un repositorio privado (Cloudflare Pages o Netlify).
 
 ## Usar
-Entre en `admin.html`, genere el enlace, suba el `.json` a `clientes/` y comparta el enlace.
+Entre en `https://SU-USUARIO.github.io/SU-REPOSITORIO/admin.html`, genere el enlace, suba el `.json` a `clientes/` y comparta el enlace.
 
 ## Pendiente
 - Revisar el texto en `carta.js`: "Ley 142 de 1944" debe ser 1994.

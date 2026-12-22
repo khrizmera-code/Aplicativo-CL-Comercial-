@@ -122,7 +122,7 @@ function panel() {
 let token = '', firmas = [];
 async function api(ruta, opciones = {}) {
   const r = await fetch(SUPABASE_URL + ruta, { ...opciones, headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) } });
-  if (!r.ok) throw new Error();
+  if (!r.ok) { const e = new Error(); e.estado = r.status; throw e; }
   return r.json();
 }
 function imprimir(solo) {
@@ -155,11 +155,17 @@ async function cargar() {
 }
 $('entrar').onclick = async () => {
   try {
-    if (!SUPABASE_URL) return $('error').textContent = 'Falta configurar config.js.';
+    if (!SUPABASE_URL || !SUPABASE_KEY) return $('error').textContent = 'Falta configurar config.js (URL y clave de Supabase).';
     token = (await api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: $('correo').value.trim(), password: $('clave').value }) })).access_token;
-    await cargar();
-    $('clave').value = ''; $('login').hidden = true; $('privado').hidden = false; panel();
-  } catch { token = ''; $('error').textContent = 'No se pudo entrar. Revise los datos.'; }
+  } catch (e) {
+    token = '';
+    return $('error').textContent = e.estado === 400 ? 'Correo o contraseña incorrectos, o el usuario no está confirmado en Supabase.'
+      : e.estado ? `Supabase respondió con error ${e.estado}. Revise la URL y la clave de config.js.`
+      : 'No hay conexión con Supabase. Revise la URL de config.js.';
+  }
+  $('clave').value = ''; $('login').hidden = true; $('privado').hidden = false; panel();
+  try { await cargar(); }
+  catch (e) { $('total').textContent = e.estado === 404 ? 'La tabla "firmas" no existe: ejecute supabase.sql en Supabase.' : 'No se pudieron cargar los documentos (error ' + (e.estado || 'de conexión') + '). Si el correo no es el del script SQL, no tendrá permiso.'; }
 };
 $('filtro').onchange = mostrar;
 $('actualizar').onclick = () => cargar().catch(() => $('total').textContent = 'Sesión vencida: recargue la página.');

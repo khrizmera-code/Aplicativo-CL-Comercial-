@@ -102,7 +102,7 @@ function firmante(s) {
 }
 
 const codigo = new URLSearchParams(location.search).get('c');
-if (codigo === null) document.querySelector('main').textContent = 'Abra el enlace que le envió el organizador.';
+if (codigo === null) document.querySelector('main').innerHTML = '<p>Abra el enlace que le envió el organizador.</p><p><a href="admin.html">Acceso administrador</a></p>';
 else (async () => {
   try {
     if (!/^[a-z0-9-]+$/.test(codigo)) throw 0;
